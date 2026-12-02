@@ -8,6 +8,7 @@ Personal utility scripts for shell workflows, debugging, reverse engineering, me
 - [DecompileVariables.py](DecompileVariables.py)
 - [bgtimer](bgtimer)
 - [bootstrap-chroot](bootstrap-chroot)
+- [config-loader.bash](config-loader.bash)
 - [const.py](const.py)
 - [cscope-setup](cscope-setup)
 - [editplaylist](editplaylist)
@@ -65,6 +66,12 @@ Executable usage:
 The command to run on timeout is stored in the `BACKGROUND_TASK_TIMER_CMD` environment variable; `-` selects the default `tput bel`.
 
 Dependencies visible from the script: `bash`, `basename`, `realpath`, `date`, `mkfifo`, `sed`, `trap`, `kill`, `sleep`, `tput`.
+
+### [config-loader.bash](config-loader.bash)
+
+Bash library that loads configuration from multiple locations (system-wide `/etc`, user-local `~/.config`, current directory) with lowest-to-highest priority. `load_config` validates the name, builds candidate paths, and sources readable files; missing files are optional, unreadable ones cause an error. Sourcing executes file contents, so only trusted config files should be used.
+
+Dependencies visible from the script: `bash`.
 
 ### [const.py](const.py)
 
