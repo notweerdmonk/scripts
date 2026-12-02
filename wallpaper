@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+
+# This is free and unencumbered software released into the public domain.
+#
+# Anyone is free to copy, modify, publish, use, compile, sell, or
+# distribute this software, either in source code form or as a compiled
+# binary, for any purpose, commercial or non-commercial, and by any
+# means.
+#
+# In jurisdictions that recognize copyright laws, the author or authors
+# of this software dedicate any and all copyright interest in the
+# software to the public domain. We make this dedication for the benefit
+# of the public at large and to the detriment of our heirs and
+# successors. We intend this dedication to be an overt act of
+# relinquishment in perpetuity of all present and future rights to this
+# software under copyright law.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+# IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+# OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+# ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+# OTHER DEALINGS IN THE SOFTWARE.
+#
+# For more information, please refer to <https://unlicense.org/>
+
+# notweerdmonk 2026
+
+
+scriptpath="${BASH_SOURCE[0]}"
+scriptdir="$(dirname "$scriptpath")"
+
+CONFIG_LOADER_PATH="$scriptdir/config-loader.bash"
+
+if [[ -r "$CONFIG_LOADER_PATH" ]]; then
+  # shellcheck source=config-loader.bash
+  source "$CONFIG_LOADER_PATH"
+  CONFIG_NAME=wallpaper
+  load_config "$CONFIG_NAME"
+else
+  printf "Dependency %s not found or not accessible\n" \
+    "$(basename "$CONFIG_LOADER_PATH")" >&2
+fi
+
+if [[ $(wmname) != "i3" ]]; then
+  MY_EUID=$(id --real --user)
+  GNOME_SESSION_PID=$(pgrep --euid "$MY_EUID" gnome-session | sed -n '1p')
+  if [[ -z "$GNOME_SESSION_PID" ]]; then
+    printf 'Could not find gnome-session\n' >&2
+    exit 1
+  fi
+  DBUS_SESSION_BUS_ADDRESS=$(grep -z DBUS_SESSION_BUS_ADDRESS /proc/$GNOME_SESSION_PID/environ | cut -d= -f2- | tr -d '\0')
+  if [[ -z "$DBUS_SESSION_BUS_ADDRESS" ]]; then
+    printf 'Setting DBUS_SESSION_BUS_ADDRESS failed\n' >&2
+    exit 1
+  fi
+  export DBUS_SESSION_BUS_ADDRESS
+fi
+
+WALLPAPERS_PATH="${WALLPAPERS_PATH:-$HOME/Pictures}"
+WALLPAPERS_EXTENSION="${WALLPAPERS_EXTENSION:-*.jpg}"
+
+chosen_file=""
+
+while [[ -z "$chosen_file" ]]; do
+  chosen_file="$(
+    shuf -n 1 <<< "$(
+      find "$WALLPAPERS_PATH" \
+        -maxdepth 1 -type f -name "$WALLPAPERS_EXTENSION"
+    )"
+  )"
+  [[ -z "$chosen_file" ]] && {
+    printf 'No matching files found in %s\n' "$WALLPAPERS_PATH" >&2
+    exit 1
+  }
+done
+
+if [[ -z "$chosen_file" ]]; then
+  printf 'No wallpaper selected\n' >&2
+  exit 1
+fi
+
+if [[ $(wmname) == "i3" ]]; then
+  feh --bg-fill "${chosen_file}"
+else
+  gsettings set org.gnome.desktop.background picture-uri "file://${chosen_file}"
+  gsettings set org.gnome.desktop.background picture-uri-dark "file://${chosen_file}"
+fi

@@ -25,7 +25,7 @@ Personal utility scripts for shell workflows, debugging, reverse engineering, me
 - [syncp4repo](syncp4repo)
 - [tabulate.awk](tabulate.awk)
 - [todo](todo)
-- [wallpaper.sh](wallpaper.sh)
+- [wallpaper](wallpaper)
 - [youtube-cli](youtube-cli)
 - [yt-cli](yt-cli)
 
@@ -170,11 +170,11 @@ Very minimal action-items manager backed by a plain-text checkbox file. Interact
 
 Dependencies visible from the script: `bash`, `stty` (util-linux).
 
-### [wallpaper.sh](wallpaper.sh)
+### [wallpaper](wallpaper)
 
-Desktop wallpaper switcher that chooses a random JPG from `~/Pictures` and applies it through `feh` for i3 or `gsettings` for GNOME.
+Desktop wallpaper switcher that chooses a random image file from configured location and applies it through `feh` for i3 or `gsettings` for GNOME. The path to stored image files and the image file type can be configured, and are retrieved using the `config-loader.bash` utility script. The path defaults to `~/Pictures` and image file types default to JPG images. The script only shuffles all such files that are located at the top-level of the specified directory.
 
-Dependencies visible from the script: `wmname`, `id`, `pgrep`, `grep`, `cut`, `tr`, `shuf`, `feh`, `gsettings`.
+Dependencies visible from the script: `wmname`, `id`, `pgrep`, `grep`, `cut`, `tr`, `shuf`, `feh`, `gsettings`, plus [`config-loader.bash`](config-loader.bash).
 
 ### [youtube-cli](youtube-cli)
 
