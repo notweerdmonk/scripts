@@ -6,6 +6,7 @@ Personal utility scripts for shell workflows, debugging, reverse engineering, me
 
 - [README.md](README.md)
 - [DecompileVariables.py](DecompileVariables.py)
+- [bff.gawk](bff.gawk)
 - [bgtimer](bgtimer)
 - [bootstrap-chroot](bootstrap-chroot)
 - [config-loader.bash](config-loader.bash)
@@ -38,6 +39,12 @@ Repository overview and file index for GitHub.
 ### [DecompileVariables.py](DecompileVariables.py)
 
 Ghidra script that walks the program's `.data` segment, inspects typed data items, and writes C-style variable declarations to `data_variables.c`.
+
+### [bff.gawk](bff.gawk)
+
+GNU awk program that formats Brainfuck source: indents loop bodies, groups repeated commands into runs, and keeps `[+]`/`[-]` loops on their own line. Non-Brainfuck characters are preserved as text. Reads a file argument or stdin and writes to a file (`-o`) or stdout.
+
+Dependencies visible from the script: `gawk` (GNU awk).
 
 ### [bootstrap-chroot](bootstrap-chroot)
 
