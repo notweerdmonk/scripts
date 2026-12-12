@@ -13,6 +13,8 @@ Personal utility scripts for shell workflows, debugging, reverse engineering, me
 - [const.py](const.py)
 - [cscope-setup](cscope-setup)
 - [editplaylist](editplaylist)
+- [expect_utils.tcl](expect_utils.tcl)
+- [fifo_utils.tcl](fifo_utils.tcl)
 - [find_main.py](find_main.py)
 - [jsonview](jsonview)
 - [icebarg.bash](icebarg.bash)
@@ -95,6 +97,18 @@ Bash utility that adds song entries (title, artist, URL) to a playlist file. Wit
 Options: `-p/--playlist`, `-t/--title`, `-a/--artist`, `-u/--url`, `-e/--embed`, `-i/--interactive`, `-v/--verbosity`, `-h/--help`.
 
 Dependencies visible from the script: `bash`, `getopt` (util-linux), `sed`, `sort`, `uniq`, `awk` (GNU), `sponge` (moreutils), plus [`tabulate.awk`](tabulate.awk).
+
+### [expect_utils.tcl](expect_utils.tcl)
+
+Tcl library for expect-style workflows. Provides formatted status output (`status` with ANSI colors by severity, writing warnings/errors to stderr), `datetime` timestamps, script introspection (`scriptpath`, `scriptname`, `scriptdir`), and prefix-width control (`prefixwidth`). Also loads sibling Tcl scripts via `source_script`/`source_scripts`.
+
+Dependencies visible from the script: `tclsh`/`expect`.
+
+### [fifo_utils.tcl](fifo_utils.tcl)
+
+Tcl helpers for line-oriented named-FIFO communication. Configures reader/writer channels, sends sequence-tagged `{seq DATA text}`/`{seq END}`/`{seq event}` records, and reads them back with timeout validation. Includes `configure_fifos`, `send_event`, `send_text_lines`, `receive_text`, `receive_text_lines`, `receive_event`, `read_fifo_line`, `read_fifo_lines`, and `on_fifo_readable`.
+
+Dependencies visible from the script: `tclsh`/`expect`.
 
 ### [find_main.py](find_main.py)
 
