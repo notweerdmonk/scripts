@@ -187,9 +187,11 @@ Usage: `awk -f tabulate.awk [-x] [header1 header2 header3]`
 
 ### [todo](todo)
 
-Very minimal action-items manager backed by a plain-text checkbox file. Interactive TUI supports adding, toggling, deleting, and navigating items (arrow keys, j/k, Ctrl-n/p, Space/Enter, A/N add, d delete, Esc/q exit); `--list`/`-l` prints only checkbox lines from the file.
+Very minimal action items manager backed by a plain-text/Markdown checkbox file. Interactive TUI supports adding, toggling, and deleting. If the provided file does not exit, an emtpy file is created. When using a file which does not contain any action items, the TUI prompts to add a new action item; as in the case of a new file.
 
-Dependencies visible from the script: `bash`, `stty` (util-linux).
+On every add, toggle, delete, or refresh (`r`), the current timstamp `RFC-email date` is inserted or updated, at the top after the action item list title. The command line option `--list`/`-l` prints the action items list. The script supports lists starting with `[ ]`, that is Markdown style checkboxes along with an optional leading tack `-` that are used for Markdown lists items.
+
+Dependencies visible from the script: `bash`, `stty` (util-linux), `date`, `grep`, `mktemp`, `cp`, `mv`, `touch`.
 
 ### [wallpaper](wallpaper)
 

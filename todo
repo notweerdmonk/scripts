@@ -48,7 +48,10 @@ for arg in "$@"; do
   esac
 done
 
-[[ -n "$file" && -f "$file" && -r "$file" ]] || usage
+[[ -n "$file" && -f "$file" && -r "$file" ]] || \
+  {
+    touch "$file" || usage
+  }
 
 # List only checkbox items; headings and other lines are left out.
 if (( list_only )); then
@@ -142,7 +145,6 @@ cleanup() {
 }
 
 save_file() {
-  [[ ${#lines[@]} -eq 0 ]] && return 255
   local tmp
   tmp=$(mktemp "${file}.tmp.XXXXXX") || return 1
   cp -p "$file" "$tmp" || { rm -f "$tmp"; return 1; }
@@ -152,13 +154,31 @@ save_file() {
 
 draw() {
   printf '\033[H\033[2J'
-  printf "Action items\t↑/↓ or j/k or Ctrl-n/p: move\tSpace/Enter: toggle\n"
-  printf "\t\tA/N: add\td: delete\tEsc/q: exit\n"
+  printf "Action items\t↑/↓ or j/k or CTRL-N/P: select\t\tSpace/Enter: toggle\n"
+  printf "\t\ta/n: add    d: delete    Esc/q: exit    r: Refresh timestamp\n"
   echo
 
   if ((${#task_lines[@]} == 0)); then
+    printf "\033[s" # Save cursor position
     echo "No action items found."
-    exit 0
+    stty "$saved_stty"
+    # Show cursor
+    printf '\033[?25h'
+    local read_status choice
+    read_status=0
+    IFS= read -r -N1 -p "Do you want to Add an action item? [y/N] " choice || \
+      read_status=$?
+    (( read_status == 0 )) || exit 0
+    stty -echo -icanon min 1 time 0
+    # Additional newline to move out from the prompt line
+    # Hide cursor
+    printf '\n\033[?25l'
+    if [[ -n "$choice" && "$choice" =~ [yY] ]] && add_item; then
+      printf "\033[u" # Restore cursor position
+      printf "\033[0J"
+    else
+      exit 0
+    fi
   fi
 
   local task_index=0
@@ -225,7 +245,7 @@ while true; do
       if IFS= read -rsn1 -t 0.1 next; then
         if [[ $next == "[" ]] && IFS= read -rsn1 -t 0.1 next; then
           case "$next" in
-            A) (( selected > 0 )) && ((selected -= 1)) || : ;;
+            A) if (( selected > 0 )); then (( selected -= 1 )) || :; fi ;;
             B) (( selected + 1 < ${#task_lines[@]} )) && ((selected += 1)) ;;
             3)
               if IFS= read -rsn1 -t 0.1 next && [[ $next == "~" ]]; then
@@ -248,10 +268,13 @@ while true; do
       (( selected + 1 < ${#task_lines[@]} )) && ((selected += 1))
       ;;
     k|$'\x10') # k or Ctrl-P
-      (( selected > 0 )) && ((selected -= 1)) || :
+      if (( selected > 0 )); then (( selected -= 1 )) || :; fi
       ;;
-    A|N|$'\x01') # Shift-A, Shift-N, or Ctrl-A
+    a|n|$'\x01') # a, n, or CTRL-A
       add_item || break
+      ;;
+    r) # r (refresh timestamp)
+      update_timestamp
       ;;
     ''|' '|$'\n'|$'\r')
       if ((${#task_lines[@]} > 0)); then
