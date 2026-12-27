@@ -19,6 +19,7 @@ Personal utility scripts for shell workflows, debugging, reverse engineering, me
 - [jsonview](jsonview)
 - [icebarg.bash](icebarg.bash)
 - [newfile.sh](newfile.sh)
+- [next_from_json.bash](next_from_json.bash)
 - [projects.sh](projects.sh)
 - [rattles](rattles)
 - [scrape-imgur-album](scrape-imgur-album)
@@ -131,6 +132,12 @@ Dependencies visible from the script: `bash`, `jq`, `base64`, `fold`, `tput`, `s
 Shell function library that creates new files from templates stored under `~/Templates/`, plus tab completion for available template extensions.
 
 Expected environment: source it into an interactive shell so `newfile` and its completion function are available.
+
+### [next_from_json.bash](next_from_json.bash)
+
+Shell function library that prints values from a JSON document (the array element at the current index) and can copy the displayed lines to the clipboard. The array index is stored in an environment variable that is incremented with each invocation and can be reset.
+
+Source it into an interactive shell, or execute it with options and a JSON file argument.
 
 ### [projects.sh](projects.sh)
 
